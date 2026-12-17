@@ -3,6 +3,7 @@ package com.fixforward.ai.service;
 import com.fixforward.ai.dto.KnowledgeSearchRequest;
 import com.fixforward.ai.dto.KnowledgeSourceCitation;
 import com.fixforward.ai.dto.RagAnswerResponse;
+import com.fixforward.ai.security.PromptInjectionGuard;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
@@ -33,6 +34,7 @@ public class RagAssistantService {
     }
 
     public RagAnswerResponse answer(KnowledgeSearchRequest request) {
+        PromptInjectionGuard.validateUserText(request.query());
         List<Document> matches = vectorStore.similaritySearch(
                 SearchRequest.builder()
                         .query(request.query())

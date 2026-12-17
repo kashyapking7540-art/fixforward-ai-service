@@ -2,6 +2,7 @@ package com.fixforward.ai.service;
 import com.fixforward.ai.client.ProductServiceClient;
 import com.fixforward.ai.dto.ProductPassportAssistantResponse;
 import com.fixforward.ai.tool.ProductPassportTool;
+import com.fixforward.ai.security.PromptInjectionGuard;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,7 @@ public class ProductPassportAssistantService {
     }
     public ProductPassportAssistantResponse answer(UUID productId,String authenticatedUserId,
             String customerAccessToken,String question){
+        PromptInjectionGuard.validateUserText(question);
         try{UUID.fromString(authenticatedUserId);}catch(RuntimeException ex){
             throw new AccessDeniedException("A verified customer identity is required.");
         }

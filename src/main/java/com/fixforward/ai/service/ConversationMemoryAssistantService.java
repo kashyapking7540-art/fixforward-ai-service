@@ -2,6 +2,7 @@ package com.fixforward.ai.service;
 import com.fixforward.ai.domain.entity.Conversation;
 import com.fixforward.ai.dto.ConversationAnswerResponse;
 import com.fixforward.ai.repository.ConversationRepository;
+import com.fixforward.ai.security.PromptInjectionGuard;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
@@ -18,6 +19,7 @@ public class ConversationMemoryAssistantService {
     }
     @Transactional public UUID create(UUID ownerId){return conversations.save(new Conversation(ownerId)).getId();}
     public ConversationAnswerResponse ask(UUID ownerId,UUID conversationId,String question){
+        PromptInjectionGuard.validateUserText(question);
         conversations.findByIdAndOwnerUserId(conversationId,ownerId)
             .orElseThrow(()->new org.springframework.security.access.AccessDeniedException("Conversation not found for this customer."));
         String memoryKey=OwnerScopedJdbcChatMemory.key(ownerId,conversationId);

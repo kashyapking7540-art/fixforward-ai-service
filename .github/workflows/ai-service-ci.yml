@@ -76,6 +76,14 @@ jobs:
       - name: Build AI Service Docker image
         run: docker build --pull --progress=plain --tag fixforward-ai-service:${{ github.sha }} .
 
+      - name: Scan AI Service Docker image
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: fixforward-ai-service:${{ github.sha }}
+          format: table
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+
       - name: Run Docker image and verify readiness/non-root runtime
         run: |
           set -euo pipefail
