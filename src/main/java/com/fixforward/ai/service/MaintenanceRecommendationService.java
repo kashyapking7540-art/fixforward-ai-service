@@ -2,6 +2,7 @@ package com.fixforward.ai.service;
 import com.fixforward.ai.client.ProductServiceClient;
 import com.fixforward.ai.dto.MaintenanceRecommendationResponse;
 import com.fixforward.ai.tool.MaintenanceHistoryTool;
+import com.fixforward.ai.security.PromptInjectionGuard;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -15,6 +16,7 @@ public class MaintenanceRecommendationService {
         this.chatClient=chatClient;this.productClient=productClient;this.promptVersions=promptVersions;
     }
     public MaintenanceRecommendationResponse recommend(UUID productId,String userId,String token,String question){
+        PromptInjectionGuard.validateUserText(question);
         try{UUID.fromString(userId);}catch(RuntimeException ex){throw new AccessDeniedException("A verified customer identity is required.");}
         if(token==null||token.isBlank())throw new AccessDeniedException("A verified customer token is required.");
         MaintenanceHistoryTool tool=new MaintenanceHistoryTool(productClient,productId,token);

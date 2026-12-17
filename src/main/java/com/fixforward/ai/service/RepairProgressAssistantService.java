@@ -1,6 +1,7 @@
 package com.fixforward.ai.service;
 import com.fixforward.ai.dto.RepairProgressAssistantResponse;
 import com.fixforward.ai.dto.RepairProgressEventDto;
+import com.fixforward.ai.security.PromptInjectionGuard;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -17,6 +18,7 @@ public class RepairProgressAssistantService {
         this.jdbcTemplate=jdbcTemplate;this.chatClient=chatClient;this.promptVersions=promptVersions;
     }
     public RepairProgressAssistantResponse answer(UUID repairJobId,UUID authenticatedCustomerId,String question){
+        PromptInjectionGuard.validateUserText(question);
         if(repairJobId==null||authenticatedCustomerId==null)
             throw new IllegalArgumentException("Repair job and authenticated customer IDs are required.");
         List<RepairProgressEventDto> history=jdbcTemplate.query("""
